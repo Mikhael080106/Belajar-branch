@@ -1,0 +1,91 @@
+<!doctype html>
+demoBtn.addEventListener('click', function(){
+document.getElementById('identifier').value = 'demo@contoh.com';
+document.getElementById('password').value = 'demopassword';
+});
+
+
+form.addEventListener('submit', async function(e){
+e.preventDefault();
+msg.style.display = 'none';
+
+
+const identifier = document.getElementById('identifier').value.trim();
+const password = document.getElementById('password').value;
+const remember = document.getElementById('remember').checked;
+
+
+// Validasi klien sederhana
+if (!identifier || !password) {
+showMessage('error', 'Email/username dan password wajib diisi.');
+return;
+}
+if (password.length < 6) {
+showMessage('error', 'Password minimal 6 karakter.');
+return;
+}
+
+
+// Contoh payload
+const payload = { identifier, password, remember };
+
+
+try {
+// Ganti URL berikut sesuai endpoint backend Anda
+const res = await fetch('/api/login', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+credentials: 'include', // sertakan cookie jika server menggunakan cookie-based session
+body: JSON.stringify(payload)
+});
+
+
+if (!res.ok) {
+const err = await res.json().catch(()=>({message:'Terjadi kesalahan'}));
+showMessage('error', err.message || 'Gagal melakukan login.');
+return;
+}
+
+
+const data = await res.json();
+
+
+// Contoh: server mengirim { token: 'jwt-token', user: { ... } }
+if (data.token){
+// Jika gunakan token berbasis client-side (JWT) — simpan dengan hati-hati
+// Jika remember == true, Anda bisa menyimpan di localStorage (pertimbangkan risiko XSS)
+if (remember) localStorage.setItem('auth_token', data.token);
+else sessionStorage.setItem('auth_token', data.token);
+}
+
+
+showMessage('success', 'Login berhasil. Mengalihkan...');
+
+
+// Redirect atau lakukan tindakan lain
+setTimeout(()=>{
+window.location.href = data.redirect || '/dashboard';
+}, 800);
+
+
+} catch (err) {
+console.error(err);
+showMessage('error', 'Tidak dapat menghubungi server. Periksa koneksi.');
+}
+});
+
+
+// OAuth placeholders
+document.getElementById('btnGoogle').addEventListener('click', ()=>{
+// contoh: window.location = '/auth/google';
+alert('Trigger OAuth Google — ganti dengan URL OAuth Anda.');
+});
+document.getElementById('btnGitHub').addEventListener('click', ()=>{
+alert('Trigger OAuth GitHub — ganti dengan URL OAuth Anda.');
+});
+
+
+})();
+</script>
+</body>
+</html>
